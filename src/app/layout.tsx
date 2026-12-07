@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // The inline script below may change `data-theme` before React hydrates;
     // suppressHydrationWarning tells React to keep what the script set.
