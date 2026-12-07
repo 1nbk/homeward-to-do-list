@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/*
+ * Colour tokens. Components use semantic names (bg-surface, text-muted, ...)
+ * and never hard-code a light or dark colour, so the whole theme switches by
+ * changing the `data-theme` attribute on <html>.
+ *
+ * Text colours meet WCAG AA (4.5:1) on their backgrounds, and form-control
+ * borders meet 3:1, in both themes.
+ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-muted: #eef0f4;
+  --border: #dde1e7;
+  --control-border: #868e9c;
+  --fg: #15171c;
+  --muted: #565e6b;
+  --accent: #4338ca;
+  --accent-hover: #3730a3;
+  --accent-fg: #ffffff;
+  --danger: #b42318;
+  --danger-fg: #ffffff;
+  --low-bg: #e0f2fe;
+  --low-fg: #075985;
+  --medium-bg: #fef3c7;
+  --medium-fg: #92400e;
+  --high-bg: #fee2e2;
+  --high-fg: #991b1b;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1015;
+  --surface: #161a21;
+  --surface-muted: #1f242d;
+  --border: #2b323d;
+  --control-border: #737c8b;
+  --fg: #e9ebef;
+  --muted: #a3abb8;
+  --accent: #a5b4fc;
+  --accent-hover: #c7d2fe;
+  --accent-fg: #11142b;
+  --danger: #fca5a5;
+  --danger-fg: #2a0c0c;
+  --low-bg: #0c4a6e;
+  --low-fg: #bae6fd;
+  --medium-bg: #713f12;
+  --medium-fg: #fde68a;
+  --high-bg: #7f1d1d;
+  --high-fg: #fecaca;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-control: var(--control-border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-low-bg: var(--low-bg);
+  --color-low-fg: var(--low-fg);
+  --color-medium-bg: var(--medium-bg);
+  --color-medium-fg: var(--medium-fg);
+  --color-high-bg: var(--high-bg);
+  --color-high-fg: var(--high-fg);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* One consistent, clearly visible focus indicator for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
