@@ -4,6 +4,8 @@
 
 A small, fast to-do list that runs entirely in the browser. Tasks are saved in `localStorage`, so there is no account, no backend and no database.
 
+Live demo: https://homeward-to-do-list.vercel.app/
+
 ## Features
 
 - Add, edit inline, complete and delete tasks
