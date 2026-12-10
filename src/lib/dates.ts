@@ -38,6 +38,19 @@ export function toDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The earliest date the server accepts as "not in the past".
+ *
+ * The server does not know the user's time zone, and somewhere in the world it
+ * is still yesterday by the server's (UTC) clock. So the server allows one day
+ * of slack; the form in the browser applies the exact rule for the user.
+ */
+export function earliestServerDueDate(now: Date): string {
+  return new Date(now.getTime() - DAY_MS).toISOString().slice(0, 10);
+}
+
 /** Human-readable form of a `YYYY-MM-DD` date, e.g. "Jan 15, 2030". */
 export function formatDueDate(value: string, locale?: string): string {
   const parts = parseParts(value);

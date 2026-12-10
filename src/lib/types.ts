@@ -15,6 +15,15 @@ export interface Task {
   createdAt: string;
 }
 
+/** A named list of tasks, with the number of tasks still open. */
+export interface List {
+  id: string;
+  name: string;
+  openCount: number;
+  /** ISO 8601 timestamp of when the list was created. */
+  createdAt: string;
+}
+
 /** What the user supplies when adding a task. */
 export interface TaskDraft {
   title: string;

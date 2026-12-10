@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { formatDueDate } from "@/lib/dates";
 import { isOverdue } from "@/lib/tasks";
-import type { Task, TaskPatch } from "@/lib/types";
+import type { Task } from "@/lib/types";
+import type { TaskValues } from "@/lib/validation";
 
 import { PencilIcon, TrashIcon } from "./icons";
 import { PriorityBadge } from "./PriorityBadge";
@@ -18,7 +19,7 @@ interface TaskItemProps {
   /** Today as `YYYY-MM-DD`, used to flag overdue tasks. */
   today: string | null;
   onToggle: (id: string) => void;
-  onUpdate: (id: string, patch: TaskPatch) => void;
+  onUpdate: (id: string, values: TaskValues) => void;
   onDelete: (id: string) => void;
 }
 
@@ -63,7 +64,13 @@ export function TaskItem({
   const overdue = isOverdue(task, today);
 
   return (
-    <li className="flex items-start gap-1 py-2 pr-2 pl-1">
+    // An overdue item gets a coloured edge as well as the "Overdue" text, so
+    // it stands out in a long list without relying on colour alone.
+    <li
+      className={`flex items-start gap-1 border-l-4 py-2 pr-2 ${
+        overdue ? "border-l-danger" : "border-l-transparent"
+      }`}
+    >
       {/* The padded wrapper makes the small checkbox a 44px touch target. */}
       <span className="flex size-11 shrink-0 items-center justify-center">
         <input
@@ -100,7 +107,7 @@ export function TaskItem({
           ref={editButtonRef}
           type="button"
           onClick={() => setEditing(true)}
-          aria-label={`Edit task: ${task.title}`}
+          aria-label={`Edit item: ${task.title}`}
           title="Edit"
           className={iconButtonClass}
         >
@@ -109,7 +116,7 @@ export function TaskItem({
         <button
           type="button"
           onClick={() => onDelete(task.id)}
-          aria-label={`Delete task: ${task.title}`}
+          aria-label={`Delete item: ${task.title}`}
           title="Delete"
           className={`${iconButtonClass} hover:text-danger`}
         >

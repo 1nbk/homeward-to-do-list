@@ -246,22 +246,22 @@ describe("countCompleted", () => {
 
 describe("formatCompletedCount", () => {
   it("uses the singular for exactly one", () => {
-    expect(formatCompletedCount(1)).toBe("1 completed task");
+    expect(formatCompletedCount(1)).toBe("1 done item");
   });
 
   it("uses the plural otherwise", () => {
-    expect(formatCompletedCount(3)).toBe("3 completed tasks");
+    expect(formatCompletedCount(3)).toBe("3 done items");
   });
 });
 
 describe("formatRemaining", () => {
   it("uses the singular for exactly one", () => {
-    expect(formatRemaining(1)).toBe("1 task left");
+    expect(formatRemaining(1)).toBe("1 item left");
   });
 
   it("uses the plural otherwise", () => {
-    expect(formatRemaining(0)).toBe("0 tasks left");
-    expect(formatRemaining(5)).toBe("5 tasks left");
+    expect(formatRemaining(0)).toBe("0 items left");
+    expect(formatRemaining(5)).toBe("5 items left");
   });
 });
 

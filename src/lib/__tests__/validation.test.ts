@@ -10,8 +10,6 @@ import {
   isPriority,
   normalizePriority,
   normalizeTitle,
-  parseStoredTasks,
-  sanitizeStoredTask,
   TITLE_MAX_LENGTH,
   TITLE_MESSAGES,
   titleLength,
@@ -301,105 +299,5 @@ describe("validateTask", () => {
       valid: false,
       errors: { title: TITLE_MESSAGES.duplicate },
     });
-  });
-});
-
-describe("sanitizeStoredTask", () => {
-  it("accepts a well-formed task", () => {
-    const task = makeTask({ dueDate: "2026-06-01", priority: "high" });
-    expect(sanitizeStoredTask(task)).toEqual(task);
-  });
-
-  it("accepts a task whose due date has passed", () => {
-    expect(sanitizeStoredTask(makeTask({ dueDate: "2001-01-01" }))).not.toBeNull();
-  });
-
-  it("repairs an unknown priority to medium", () => {
-    expect(sanitizeStoredTask({ ...makeTask(), priority: "urgent" })?.priority).toBe("medium");
-    expect(sanitizeStoredTask({ ...makeTask(), priority: undefined })?.priority).toBe("medium");
-  });
-
-  it("cleans up the spacing of a stored title", () => {
-    expect(sanitizeStoredTask(makeTask({ title: "  Too   many spaces " }))?.title).toBe(
-      "Too many spaces",
-    );
-  });
-
-  it("drops properties it does not know", () => {
-    expect(sanitizeStoredTask({ ...makeTask({ id: "x" }), extra: "<script>" })).not.toHaveProperty(
-      "extra",
-    );
-  });
-
-  it.each([
-    ["null", null],
-    ["a string", "task"],
-    ["a number", 7],
-    ["an array", []],
-    ["a missing id", { ...makeTask(), id: undefined }],
-    ["an empty id", makeTask({ id: "" })],
-    ["a numeric id", { ...makeTask(), id: 5 }],
-    ["a missing title", { ...makeTask(), title: undefined }],
-    ["a blank title", makeTask({ title: "   " })],
-    ["a title over 200 characters", makeTask({ title: chars(201) })],
-    ["a non-boolean completed", { ...makeTask(), completed: "yes" }],
-    ["an impossible due date", makeTask({ dueDate: "2026-02-30" })],
-    ["a due date in the wrong format", makeTask({ dueDate: "01/02/2026" })],
-    ["a missing due date", { ...makeTask(), dueDate: undefined }],
-    ["a non-string createdAt", { ...makeTask(), createdAt: 123 }],
-  ])("skips %s", (_label, value) => {
-    expect(sanitizeStoredTask(value)).toBeNull();
-  });
-
-  it("keeps a title of exactly 200 characters", () => {
-    expect(sanitizeStoredTask(makeTask({ title: chars(200) }))).not.toBeNull();
-  });
-});
-
-describe("parseStoredTasks", () => {
-  it("returns an empty list when nothing is stored", () => {
-    expect(parseStoredTasks(null)).toEqual([]);
-  });
-
-  it.each(["{not json", "", "[{", "undefined", "<html>"])(
-    "returns an empty list for corrupted JSON (%j)",
-    (raw) => {
-      expect(parseStoredTasks(raw)).toEqual([]);
-    },
-  );
-
-  it.each(['{"tasks":[]}', '"hello"', "42", "null", "true"])(
-    "returns an empty list for the wrong shape (%s)",
-    (raw) => {
-      expect(parseStoredTasks(raw)).toEqual([]);
-    },
-  );
-
-  it("skips bad entries and keeps the valid ones, in order", () => {
-    const first = makeTask({ title: "Keep me" });
-    const second = makeTask({ title: "Me too", completed: true });
-    const raw = JSON.stringify([
-      first,
-      { id: "x" },
-      null,
-      "junk",
-      7,
-      makeTask({ title: "" }),
-      second,
-    ]);
-    expect(parseStoredTasks(raw)).toEqual([first, second]);
-  });
-
-  it("skips entries that repeat an id", () => {
-    const first = makeTask({ id: "same", title: "First" });
-    const second = makeTask({ id: "same", title: "Second" });
-    expect(parseStoredTasks(JSON.stringify([first, second]))).toEqual([first]);
-  });
-
-  it("never throws, whatever it is given", () => {
-    const inputs = ["[[[[", "[null,null]", '[{"id":{}}]', "\u0000", "[1e999]"];
-    for (const raw of inputs) {
-      expect(() => parseStoredTasks(raw)).not.toThrow();
-    }
   });
 });

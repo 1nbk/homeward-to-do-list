@@ -1,6 +1,7 @@
 "use client";
 
-import type { Task, TaskPatch } from "@/lib/types";
+import type { Task } from "@/lib/types";
+import type { TaskValues } from "@/lib/validation";
 
 import { TaskItem } from "./TaskItem";
 
@@ -11,7 +12,7 @@ interface TaskListProps {
   allTasks: readonly Task[];
   today: string | null;
   onToggle: (id: string) => void;
-  onUpdate: (id: string, patch: TaskPatch) => void;
+  onUpdate: (id: string, values: TaskValues) => void;
   onDelete: (id: string) => void;
 }
 
@@ -27,8 +28,8 @@ export function TaskList({
     return (
       <p className="px-4 py-10 text-center text-muted">
         {allTasks.length === 0
-          ? "No tasks yet. Add your first one above."
-          : "No tasks match your filter or search."}
+          ? "No items yet. Add your first one above."
+          : "No items match your filter or search."}
       </p>
     );
   }

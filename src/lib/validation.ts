@@ -3,15 +3,17 @@
  *
  * All functions here are pure: they take the input and whatever context a rule
  * needs (the existing tasks, today's date) and return a result. Nothing reads
- * the DOM, storage or the clock, so each rule can be unit tested directly.
+ * the DOM, the database or the clock, so each rule can be unit tested
+ * directly, and the same functions run in the browser and on the server.
  *
  * The rules:
  * - Title: required after trimming, repeated whitespace collapsed, at most
- *   200 characters, and not the same as another active task.
+ *   200 characters, and not the same as another open item in the list.
  * - Due date: optional; if set it must be a real date and not in the past.
- *   A task that already has a past date may keep it while other fields change.
+ *   An item that already has a past date may keep it while other fields change.
  * - Priority: low, medium or high; anything else becomes medium.
- * - Saved data: unreadable or malformed entries are skipped, never thrown on.
+ * - List name: required after trimming, at most 100 characters.
+ * - Email and password: both required; a new password needs 8+ characters.
  */
 
 import { isValidDateString } from "./dates";
@@ -44,9 +46,9 @@ export const TITLE_MAX_LENGTH = 200;
 export const COUNTER_THRESHOLD = 20;
 
 export const TITLE_MESSAGES = {
-  required: "Enter a task. It can't be empty.",
-  tooLong: `Keep the task to ${TITLE_MAX_LENGTH} characters or fewer.`,
-  duplicate: "You already have an active task with this text.",
+  required: "Enter an item. It can't be empty.",
+  tooLong: `Keep the item to ${TITLE_MAX_LENGTH} characters or fewer.`,
+  duplicate: "You already have an open item with this text.",
 } as const;
 
 /** Trims the title and collapses every run of whitespace to a single space. */
@@ -229,65 +231,95 @@ export function validateTask(input: TaskInput, context: TaskContext): TaskValida
 }
 
 /* ------------------------------------------------------------------ */
-/* Saved data                                                          */
+/* List name                                                           */
 /* ------------------------------------------------------------------ */
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+export const LIST_NAME_MAX_LENGTH = 100;
+
+export const LIST_NAME_MESSAGES = {
+  required: "Enter a list name. It can't be empty.",
+  tooLong: `Keep the list name to ${LIST_NAME_MAX_LENGTH} characters or fewer.`,
+} as const;
+
+/** A list name is required and at most 100 characters. Two lists may share a name. */
+export function validateListName(raw: string): FieldResult<string> {
+  const name = normalizeTitle(raw);
+  if (name === "") return { ok: false, error: LIST_NAME_MESSAGES.required };
+  if (titleLength(name) > LIST_NAME_MAX_LENGTH) {
+    return { ok: false, error: LIST_NAME_MESSAGES.tooLong };
+  }
+  return { ok: true, value: name };
 }
+
+/* ------------------------------------------------------------------ */
+/* Email and password                                                  */
+/* ------------------------------------------------------------------ */
+
+export const PASSWORD_MIN_LENGTH = 8;
+
+export const EMAIL_MAX_LENGTH = 254;
+
+export const CREDENTIAL_MESSAGES = {
+  emailRequired: "Enter your email address.",
+  emailInvalid: "Enter a valid email address, like name@example.com.",
+  passwordRequired: "Enter your password.",
+  passwordTooShort: `Use at least ${PASSWORD_MIN_LENGTH} characters for your password.`,
+} as const;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export type AuthMode = "login" | "signup";
+
+export interface CredentialInput {
+  email: string;
+  password: string;
+}
+
+export interface CredentialErrors {
+  email?: string;
+  password?: string;
+}
+
+export type CredentialValidation =
+  | { valid: true; values: CredentialInput; errors: CredentialErrors }
+  | { valid: false; errors: CredentialErrors };
 
 /**
- * Checks one saved entry and returns a clean task, or `null` when the entry
- * can't be trusted. An unknown priority is repaired to medium; any other
- * problem means the entry is skipped. A past due date is fine here: it is
- * simply an overdue task.
+ * Validates the log in and sign up forms. Both need an email and a password;
+ * the minimum password length is only enforced when creating an account, so
+ * the log in form never hints at what an existing password looks like.
+ * The password is never trimmed: spaces in it are the user's choice.
  */
-export function sanitizeStoredTask(value: unknown): Task | null {
-  if (!isRecord(value)) return null;
-  const { id, title, completed, dueDate, createdAt } = value;
+export function validateCredentials(
+  input: CredentialInput,
+  mode: AuthMode,
+): CredentialValidation {
+  const email = input.email.trim();
+  const password = input.password;
+  const errors: CredentialErrors = {};
 
-  if (typeof id !== "string" || id === "") return null;
-  if (typeof title !== "string") return null;
-  if (typeof completed !== "boolean") return null;
-  if (typeof createdAt !== "string") return null;
-  if (dueDate !== null && !isValidDateString(dueDate)) return null;
+  if (email === "") errors.email = CREDENTIAL_MESSAGES.emailRequired;
+  else if (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) {
+    errors.email = CREDENTIAL_MESSAGES.emailInvalid;
+  }
 
-  const cleanTitle = normalizeTitle(title);
-  if (cleanTitle === "" || titleLength(cleanTitle) > TITLE_MAX_LENGTH) return null;
+  if (password === "") errors.password = CREDENTIAL_MESSAGES.passwordRequired;
+  else if (mode === "signup" && titleLength(password) < PASSWORD_MIN_LENGTH) {
+    errors.password = CREDENTIAL_MESSAGES.passwordTooShort;
+  }
 
-  return {
-    id,
-    title: cleanTitle,
-    completed,
-    priority: normalizePriority(value.priority),
-    dueDate,
-    createdAt,
-  };
+  if (errors.email || errors.password) return { valid: false, errors };
+  return { valid: true, values: { email, password }, errors };
 }
 
-/**
- * Turns the raw saved string into tasks. Nothing saved, invalid JSON or the
- * wrong shape gives an empty list. Bad entries and repeated ids are skipped
- * and the valid ones are kept. Never throws.
- */
-export function parseStoredTasks(raw: string | null): Task[] {
-  if (raw === null) return [];
+/* ------------------------------------------------------------------ */
+/* Ids                                                                 */
+/* ------------------------------------------------------------------ */
 
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(data)) return [];
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  const seen = new Set<string>();
-  const tasks: Task[] = [];
-  for (const entry of data) {
-    const task = sanitizeStoredTask(entry);
-    if (task === null || seen.has(task.id)) continue;
-    seen.add(task.id);
-    tasks.push(task);
-  }
-  return tasks;
+/** True for a UUID, the only kind of id the database accepts. */
+export function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
 }
+

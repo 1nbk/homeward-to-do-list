@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/app";
 import { DEFAULT_THEME, themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
@@ -16,9 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ATF To-Do",
-  description:
-    "A fast, accessible to-do list with due dates, priorities, search and dark mode. Your tasks stay in your browser.",
+  title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
+  description: APP_DESCRIPTION,
 };
 
 export const viewport: Viewport = {

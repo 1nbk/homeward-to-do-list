@@ -9,8 +9,8 @@ import { fieldClass } from "./styles";
 
 const FILTER_LABELS: Record<Filter, string> = {
   all: "All",
-  active: "Active",
-  completed: "Completed",
+  active: "Open",
+  completed: "Done",
 };
 
 interface TaskToolbarProps {
@@ -33,7 +33,7 @@ export function TaskToolbar({
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div
         role="group"
-        aria-label="Filter tasks"
+        aria-label="Filter items"
         className="flex rounded-lg border border-control bg-surface p-1"
       >
         {FILTERS.map((value) => {
@@ -58,14 +58,14 @@ export function TaskToolbar({
 
       <div className="sm:flex-1">
         <label htmlFor={searchId} className="sr-only">
-          Search tasks
+          Search items
         </label>
         <input
           id={searchId}
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Search tasks"
+          placeholder="Search items"
           autoComplete="off"
           className={fieldClass}
         />

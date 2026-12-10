@@ -1,7 +1,7 @@
 /**
  * Pure task logic.
  *
- * Nothing in this file touches the DOM, storage, the clock or a random source:
+ * Nothing in this file touches the DOM, the database, the clock or a random source:
  * ids and timestamps are passed in. Every function returns new data instead of
  * mutating its input, and returns the *same* array when nothing changed so
  * callers can cheaply skip work.
@@ -113,6 +113,22 @@ export function filterTasks(
   });
 }
 
+/**
+ * Puts open tasks first and done tasks at the bottom. Within each group the
+ * existing order (newest first) is kept.
+ */
+export function sortTasks(tasks: readonly Task[]): readonly Task[] {
+  return [
+    ...tasks.filter((task) => !task.completed),
+    ...tasks.filter((task) => task.completed),
+  ];
+}
+
+/** "1 open", "3 open": the short count shown next to each list. */
+export function formatOpenCount(count: number): string {
+  return `${count} open`;
+}
+
 /** Number of tasks still to do. */
 export function countActive(tasks: readonly Task[]): number {
   return tasks.filter((task) => !task.completed).length;
@@ -127,14 +143,14 @@ export function countCompleted(tasks: readonly Task[]): number {
   return tasks.filter((task) => task.completed).length;
 }
 
-/** "1 completed task", "3 completed tasks". */
+/** "1 done item", "3 done items". */
 export function formatCompletedCount(count: number): string {
-  return `${count} completed ${count === 1 ? "task" : "tasks"}`;
+  return `${count} done ${count === 1 ? "item" : "items"}`;
 }
 
-/** "1 task left", "3 tasks left". */
+/** "1 item left", "3 items left". */
 export function formatRemaining(count: number): string {
-  return `${count} ${count === 1 ? "task" : "tasks"} left`;
+  return `${count} ${count === 1 ? "item" : "items"} left`;
 }
 
 /**

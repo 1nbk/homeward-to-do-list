@@ -27,7 +27,7 @@ function setup(
 }
 
 function startEditing(user: ReturnType<typeof userEvent.setup>, title: string) {
-  return user.click(screen.getByRole("button", { name: `Edit task: ${title}` }));
+  return user.click(screen.getByRole("button", { name: `Edit item: ${title}` }));
 }
 
 describe("TaskItem (read view)", () => {
@@ -71,7 +71,7 @@ describe("TaskItem (read view)", () => {
 
   it("deletes from the delete button", async () => {
     const { user, onDelete } = setup();
-    await user.click(screen.getByRole("button", { name: "Delete task: Walk the dog" }));
+    await user.click(screen.getByRole("button", { name: "Delete item: Walk the dog" }));
     expect(onDelete).toHaveBeenCalledExactlyOnceWith("t1");
   });
 });
@@ -84,9 +84,9 @@ describe("TaskItem (inline editing)", () => {
 
     await startEditing(user, "Walk the dog");
 
-    const form = screen.getByRole("form", { name: "Edit task: Walk the dog" });
-    expect(within(form).getByLabelText("Task")).toHaveValue("Walk the dog");
-    expect(within(form).getByLabelText("Task")).toHaveFocus();
+    const form = screen.getByRole("form", { name: "Edit item: Walk the dog" });
+    expect(within(form).getByLabelText("Item")).toHaveValue("Walk the dog");
+    expect(within(form).getByLabelText("Item")).toHaveFocus();
     expect(within(form).getByLabelText("Due date")).toHaveValue("2026-04-02");
     expect(within(form).getByLabelText("Priority")).toHaveValue("low");
   });
@@ -95,7 +95,7 @@ describe("TaskItem (inline editing)", () => {
     const { user, onUpdate } = setup();
 
     await startEditing(user, "Walk the dog");
-    const title = screen.getByLabelText("Task");
+    const title = screen.getByLabelText("Item");
     await user.clear(title);
     await user.type(title, "Walk the cat{Enter}");
 
@@ -128,11 +128,11 @@ describe("TaskItem (inline editing)", () => {
     const { user, onUpdate } = setup();
 
     await startEditing(user, "Walk the dog");
-    await user.type(screen.getByLabelText("Task"), " and the cat{Escape}");
+    await user.type(screen.getByLabelText("Item"), " and the cat{Escape}");
 
     expect(onUpdate).not.toHaveBeenCalled();
     expect(screen.getByRole("checkbox", { name: "Walk the dog" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Edit task: Walk the dog" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Edit item: Walk the dog" })).toHaveFocus();
   });
 
   it("cancels from the Cancel button", async () => {
@@ -149,7 +149,7 @@ describe("TaskItem (inline editing)", () => {
     const { user, onUpdate } = setup();
 
     await startEditing(user, "Walk the dog");
-    const title = screen.getByLabelText("Task");
+    const title = screen.getByLabelText("Item");
     await user.clear(title);
     await user.type(title, "   {Enter}");
 
@@ -163,7 +163,7 @@ describe("TaskItem (inline editing)", () => {
     const { user } = setup();
 
     await startEditing(user, "Walk the dog");
-    const title = screen.getByLabelText("Task");
+    const title = screen.getByLabelText("Item");
     await user.clear(title);
     await user.keyboard("{Enter}");
     expect(title).toBeInvalid();
@@ -177,7 +177,7 @@ describe("TaskItem (inline editing)", () => {
     const { user, onUpdate } = setup();
 
     await startEditing(user, "Walk the dog");
-    const title = screen.getByLabelText("Task");
+    const title = screen.getByLabelText("Item");
     await user.clear(title);
     await user.type(title, "Walk    the   cat{Enter}");
 
@@ -201,7 +201,7 @@ describe("TaskItem (inline editing)", () => {
     const { user, onUpdate } = setup(undefined, [makeTask({ title: "Feed the cat" })]);
 
     await startEditing(user, "Walk the dog");
-    const title = screen.getByLabelText("Task");
+    const title = screen.getByLabelText("Item");
     await user.clear(title);
     await user.type(title, "feed the CAT{Enter}");
 
@@ -214,7 +214,7 @@ describe("TaskItem (inline editing)", () => {
     const { user, onUpdate } = setup();
 
     await startEditing(user, "Walk the dog");
-    const title = screen.getByLabelText("Task");
+    const title = screen.getByLabelText("Item");
     fireEvent.change(title, { target: { value: "a".repeat(201) } });
     await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -258,7 +258,7 @@ describe("TaskItem (editing an overdue task)", () => {
     const { user, onUpdate } = setup(overdue());
 
     await startEditing(user, "Renew passport");
-    const title = screen.getByLabelText("Task");
+    const title = screen.getByLabelText("Item");
     await user.clear(title);
     await user.type(title, "Renew passport urgently");
     await user.selectOptions(screen.getByLabelText("Priority"), "high");

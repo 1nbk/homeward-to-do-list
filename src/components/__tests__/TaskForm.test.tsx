@@ -16,10 +16,10 @@ function setup(tasks: readonly Task[] = []) {
   return {
     onAdd,
     user: userEvent.setup(),
-    title: screen.getByLabelText("New task"),
+    title: screen.getByLabelText("New item"),
     dueDate: screen.getByLabelText(/due date/i),
     priority: screen.getByLabelText("Priority"),
-    submit: screen.getByRole("button", { name: "Add task" }),
+    submit: screen.getByRole("button", { name: "Add item" }),
   };
 }
 

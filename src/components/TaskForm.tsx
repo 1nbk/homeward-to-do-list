@@ -41,7 +41,7 @@ export function TaskForm({ tasks, today, onAdd }: TaskFormProps) {
         form={fields}
         titleRef={titleRef}
         dueDateRef={dueDateRef}
-        titleLabel="New task"
+        titleLabel="New item"
         titlePlaceholder="What needs doing?"
         dueDateLabel={
           <>
@@ -52,7 +52,7 @@ export function TaskForm({ tasks, today, onAdd }: TaskFormProps) {
       >
         {/* Lines the button up with the inputs, which sit below a label. */}
         <button type="submit" className={`${primaryButtonClass} sm:mt-6`}>
-          Add task
+          Add item
         </button>
       </TaskFields>
     </form>

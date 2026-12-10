@@ -8,7 +8,7 @@
 
 export type Theme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "atf-todo:theme";
+export const THEME_STORAGE_KEY = "homeward-todo:theme";
 
 export const THEME_ATTRIBUTE = "data-theme";
 

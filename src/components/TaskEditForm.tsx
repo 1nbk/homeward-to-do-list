@@ -57,14 +57,14 @@ export function TaskEditForm({ task, tasks, today, onSave, onCancel }: TaskEditF
       onSubmit={handleSubmit}
       onKeyDown={handleKeyDown}
       noValidate
-      aria-label={`Edit task: ${task.title}`}
+      aria-label={`Edit item: ${task.title}`}
       className="flex-1 space-y-3"
     >
       <TaskFields
         form={fields}
         titleRef={titleRef}
         dueDateRef={dueDateRef}
-        titleLabel="Task"
+        titleLabel="Item"
         dueDateLabel="Due date"
         rowClassName="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-start"
       />
