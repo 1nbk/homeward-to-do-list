@@ -8,8 +8,8 @@ Live demo: https://homeward-to-do-list.vercel.app/
 
 Use this account to try the app without signing up:
 
-- Email: `REPLACE_WITH_TEST_EMAIL`
-- Password: `REPLACE_WITH_TEST_PASSWORD`
+- Email: 'judges@example.com'
+- Password: 'HomewardTest2026!'
 
 ## What was built
 
